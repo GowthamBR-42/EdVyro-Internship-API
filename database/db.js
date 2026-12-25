@@ -1,20 +1,33 @@
-const Database = require('better-sqlite3');
+require('dotenv').config();
+const { Pool } = require('pg');
 
-const db = new Database('database/internships.db');
+const db = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    ssl: {
+        rejectUnauthorized: false
+    }
+});
 
-db.prepare(`
-    CREATE TABLE IF NOT EXISTS internships (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        title TEXT NOT NULL,
-        company TEXT NOT NULL,
-        domain TEXT NOT NULL,
-        location TEXT NOT NULL,
-        workMode TEXT NOT NULL,
-        description TEXT,
-        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP
-    )
-`).run();
+async function initializeDatabase() {
+    try {
+        await db.query(`
+            CREATE TABLE IF NOT EXISTS internships (
+                id SERIAL PRIMARY KEY,
+                title VARCHAR(255) NOT NULL,
+                company VARCHAR(255) NOT NULL,
+                domain VARCHAR(255) NOT NULL,
+                location VARCHAR(255) NOT NULL,
+                work_mode VARCHAR(50) NOT NULL,
+                description TEXT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        `);
 
-console.log('Database connected successfully!');
+        console.log('PostgreSQL database connected successfully!');
+    } catch (error) {
+        console.error('Database connection failed:', error.message);
+        process.exit(1);
+    }
+}
 
-module.exports = db;
+module.exports = { db, initializeDatabase };

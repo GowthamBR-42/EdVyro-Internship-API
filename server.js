@@ -1,13 +1,12 @@
+require('dotenv').config();
+
 const express = require('express');
-const db = require('./database/db');
+const { initializeDatabase } = require('./database/db');
 
 const app = express();
 
 app.use(express.json());
 
-app.get('/api-check', (req, res) => {
-    res.send('API routing is working!');
-});
 const internshipRoutes = require('./routes/internshipRoutes');
 app.use('/api/internships', internshipRoutes);
 
@@ -17,8 +16,12 @@ app.get('/', (req, res) => {
     });
 });
 
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, () => {
-    console.log(`Server running at http://localhost:${PORT}`);
+initializeDatabase().then(() => {
+    app.listen(PORT, () => {
+        console.log(`Server running at http://localhost:${PORT}`);
+    });
+}).catch((error) => {
+    console.error('Database initialization failed:', error);
 });
